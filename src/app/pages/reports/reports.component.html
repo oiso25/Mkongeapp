@@ -1,0 +1,178 @@
+<div>
+  <div class="page-header">
+    <div class="page-title">
+      <h2>Reports & Analytics</h2>
+      <p>Comprehensive overview of sisal farming operations</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="goBack()">
+        ← Back to Dashboard
+      </button>
+      <button class="btn btn-primary" (click)="exportData()">
+        <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        Export JSON
+      </button>
+    </div>
+  </div>
+
+  <!-- Analytics Charts Section -->
+  <div class="analytics-section">
+    <div class="section-header">
+      <h3 class="section-title">📊 Analytics Charts for Decision Making</h3>
+      <button class="comprehensive-export-btn" (click)="generateComprehensiveReport()" [disabled]="isGeneratingReport">
+        {{ isGeneratingReport ? 'Generating...' : '📄 Export Full Report PDF' }}
+      </button>
+    </div>
+    
+    <!-- Top Row Charts -->
+    <div class="grid-2 mb-4">
+      <div class="chart-with-export">
+        <app-harvest-trends-chart id="harvest-trends-chart"></app-harvest-trends-chart>
+        <button class="chart-export-btn" (click)="generateHarvestReport()" [disabled]="isGeneratingReport">
+          📄 Export
+        </button>
+      </div>
+      <div class="chart-with-export">
+        <app-farm-size-distribution-chart id="farm-size-chart"></app-farm-size-distribution-chart>
+        <button class="chart-export-btn" (click)="generateFarmAnalysisReport()" [disabled]="isGeneratingReport">
+          📄 Export
+        </button>
+      </div>
+    </div>
+    
+    <!-- Bottom Row Charts -->
+    <div class="grid-2 mb-4">
+      <div class="chart-with-export">
+        <app-process-status-chart id="process-status-chart"></app-process-status-chart>
+        <button class="chart-export-btn" (click)="generateProcessReport()" [disabled]="isGeneratingReport">
+          📄 Export
+        </button>
+      </div>
+      <div class="chart-with-export">
+        <app-harvest-quality-chart id="harvest-quality-chart"></app-harvest-quality-chart>
+        <button class="chart-export-btn" (click)="generateQualityReport()" [disabled]="isGeneratingReport">
+          📄 Export
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Section -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h3 class="card-title">Summary Overview</h3>
+    </div>
+    <div class="card-content">
+      <div class="grid-4">
+        <div>
+          <p class="text-sm text-gray-600">Total Farmers</p>
+          <p style="font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem;">{{ summary.totalFarmers }}</p>
+        </div>
+        <div>
+          <p class="text-sm text-gray-600">Total Farms</p>
+          <p style="font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem;">{{ summary.totalFarms }}</p>
+          <p class="text-xs text-gray-500">{{ summary.totalAcres.toFixed(1) }} acres</p>
+        </div>
+        <div>
+          <p class="text-sm text-gray-600">Total Sisal Harvested</p>
+          <p style="font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem;">{{ (summary.totalHarvestWeight / 1000).toFixed(1) }} tons</p>
+          <p class="text-xs text-gray-500">{{ summary.totalHarvests }} harvests</p>
+        </div>
+        <div>
+          <p class="text-sm text-gray-600">Total Revenue</p>
+          <p style="font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem;">${{ summary.totalRevenue.toFixed(2) }}</p>
+        </div>
+        <div>
+          <p class="text-sm text-gray-600">Active Processes</p>
+          <p style="font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem;">{{ summary.activeProcesses }}</p>
+        </div>
+        <div>
+          <p class="text-sm text-gray-600">Completed Processes</p>
+          <p style="font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem;">{{ summary.completedProcesses }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Farm Statistics -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h3 class="card-title">Farm Statistics</h3>
+    </div>
+    <div class="card-content" style="padding: 0;">
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Farm Name</th>
+              <th>Farmer</th>
+              <th>Location</th>
+              <th>Size (acres)</th>
+              <th>Harvests</th>
+              <th>Total Weight (kg)</th>
+              <th>Revenue ($)</th>
+              <th>Processes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let stat of farmStats">
+              <td class="font-medium">{{ stat.farmName }}</td>
+              <td>{{ stat.farmerName }}</td>
+              <td>{{ stat.location }}</td>
+              <td>{{ stat.size }}</td>
+              <td>{{ stat.harvestCount }}</td>
+              <td>{{ stat.totalHarvestWeight.toFixed(0) }}</td>
+              <td>{{ stat.totalRevenue.toFixed(2) }}</td>
+              <td>{{ stat.processCount }}</td>
+            </tr>
+            <tr *ngIf="farmStats.length === 0">
+              <td colspan="8" class="empty-state">No farm data available</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Process Statistics -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Process Statistics</h3>
+    </div>
+    <div class="card-content" style="padding: 0;">
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Process Type</th>
+              <th>Total</th>
+              <th>Completed</th>
+              <th>In Progress</th>
+              <th>Planned</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let stat of processStats">
+              <td class="font-medium" style="text-transform: capitalize;">{{ stat.type }}</td>
+              <td>{{ stat.count }}</td>
+              <td>
+                <span class="badge badge-success">{{ stat.completed }}</span>
+              </td>
+              <td>
+                <span class="badge badge-info">{{ stat.inProgress }}</span>
+              </td>
+              <td>
+                <span class="badge badge-warning">{{ stat.planned }}</span>
+              </td>
+            </tr>
+            <tr *ngIf="processStats.length === 0">
+              <td colspan="5" class="empty-state">No process data available</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

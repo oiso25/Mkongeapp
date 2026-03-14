@@ -1,0 +1,191 @@
+<div>
+  <div class="page-header">
+    <div class="page-title">
+      <h2>Sisal Harvest Records</h2>
+      <p>Track and manage sisal harvest data</p>
+    </div>
+    <button class="btn btn-primary" (click)="openModal()">
+      <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      Record Harvest
+    </button>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="grid-4 mb-4">
+    <div class="stat-card">
+      <div class="stat-card-header">
+        <span class="stat-card-title">Total Harvests</span>
+        <svg class="stat-card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+        </svg>
+      </div>
+      <div class="stat-card-value">{{ stats.totalHarvests }}</div>
+      <p class="stat-card-description">Harvest records</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card-header">
+        <span class="stat-card-title">Total Quantity</span>
+        <svg class="stat-card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+        </svg>
+      </div>
+      <div class="stat-card-value">{{ (stats.totalQuantity / 1000).toFixed(1) }} tons</div>
+      <p class="stat-card-description">Total harvested</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card-header">
+        <span class="stat-card-title">Total Value</span>
+        <svg class="stat-card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div class="stat-card-value">${{ stats.totalValue.toFixed(2) }}</div>
+      <p class="stat-card-description">Revenue generated</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card-header">
+        <span class="stat-card-title">Quality Rate</span>
+        <svg class="stat-card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div class="stat-card-value">{{ stats.qualityRate.toFixed(0) }}%</div>
+      <p class="stat-card-description">Good/Excellent quality</p>
+    </div>
+  </div>
+
+  <!-- Harvests Table -->
+  <div *ngIf="harvests.length === 0" class="card">
+    <div class="card-content empty-state">
+      <p>No harvest records yet. Click "Record Harvest" to add one.</p>
+    </div>
+  </div>
+
+  <div *ngIf="harvests.length > 0" class="card">
+    <div class="card-content" style="padding: 0;">
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Farm</th>
+              <th>Crop Type</th>
+              <th>Date</th>
+              <th>Quantity</th>
+              <th>Quality</th>
+              <th>Price/Unit</th>
+              <th>Total Value</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let harvest of harvests">
+              <td>
+                <div>
+                  <p class="font-medium">{{ getFarmName(harvest.farmId) }}</p>
+                  <p class="text-sm text-gray-500">{{ getFarmLocation(harvest.farmId) }}</p>
+                </div>
+              </td>
+              <td>{{ harvest.cropType }}</td>
+              <td>{{ formatDate(harvest.harvestDate) }}</td>
+              <td>{{ harvest.quantity }} {{ harvest.unit }}</td>
+              <td>
+                <span class="badge" [ngClass]="getQualityClass(harvest.quality)">
+                  {{ harvest.quality }}
+                </span>
+              </td>
+              <td>{{ harvest.pricePerUnit ? '$' + harvest.pricePerUnit.toFixed(2) : '-' }}</td>
+              <td>{{ harvest.totalValue ? '$' + harvest.totalValue.toFixed(2) : '-' }}</td>
+              <td style="text-align: right;">
+                <div class="flex justify-end gap-2">
+                  <button class="btn btn-secondary btn-sm" (click)="openModal(harvest)">
+                    <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </button>
+                  <button class="btn btn-danger btn-sm" (click)="deleteHarvest(harvest.id)">
+                    <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div *ngIf="showModal" class="modal-overlay" (click)="closeModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">{{ editingHarvest ? 'Edit Harvest' : 'Record New Sisal Harvest' }}</h3>
+    </div>
+    <div class="modal-body">
+      <form (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label class="form-label">Farm</label>
+          <select class="form-select" [(ngModel)]="formData.farmId" name="farmId" required>
+            <option value="">Select farm</option>
+            <option *ngFor="let farm of farms" [value]="farm.id">{{ farm.name }} - {{ farm.cropType }}</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Harvest Date</label>
+            <input type="date" class="form-input" [(ngModel)]="formData.harvestDate" name="harvestDate" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Quality</label>
+            <select class="form-select" [(ngModel)]="formData.quality" name="quality" required>
+              <option value="excellent">Excellent</option>
+              <option value="good">Good</option>
+              <option value="fair">Fair</option>
+              <option value="poor">Poor</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Quantity</label>
+            <input type="number" step="0.01" class="form-input" [(ngModel)]="formData.quantity" name="quantity" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Unit</label>
+            <select class="form-select" [(ngModel)]="formData.unit" name="unit" required>
+              <option value="kg">Kilograms (kg)</option>
+              <option value="tons">Tons</option>
+              <option value="bags">Bags</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Price per Unit ($)</label>
+          <input type="number" step="0.01" class="form-input" [(ngModel)]="formData.pricePerUnit" name="pricePerUnit" placeholder="Optional" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Notes (Optional)</label>
+          <textarea class="form-textarea" [(ngModel)]="formData.notes" name="notes" placeholder="Additional information about the harvest"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">{{ editingHarvest ? 'Update' : 'Record' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

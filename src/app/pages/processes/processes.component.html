@@ -1,0 +1,138 @@
+<div>
+  <div class="page-header">
+    <div class="page-title">
+      <h2>Farming Processes</h2>
+      <p>Track all sisal farming activities from planting to harvest</p>
+    </div>
+    <button class="btn btn-primary" (click)="openModal()">
+      <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      Add Process
+    </button>
+  </div>
+
+  <!-- Processes List -->
+  <div *ngIf="processes.length === 0" class="card">
+    <div class="card-content empty-state">
+      <p>No processes recorded yet. Click "Add Process" to add one.</p>
+    </div>
+  </div>
+
+  <div *ngIf="processes.length > 0" class="card">
+    <div class="card-content" style="padding: 0;">
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Farm</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Status</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let process of processes">
+              <td class="font-medium">{{ getFarmName(process.farmId) }}</td>
+              <td>
+                <span style="margin-right: 0.5rem;">{{ getTypeIcon(process.type) }}</span>
+                {{ process.type }}
+              </td>
+              <td>{{ formatDate(process.date) }}</td>
+              <td>
+                <div>
+                  <p>{{ process.description }}</p>
+                  <p *ngIf="process.notes" class="text-sm text-gray-500">{{ process.notes }}</p>
+                </div>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="getStatusClass(process.status)">
+                  {{ process.status }}
+                </span>
+              </td>
+              <td style="text-align: right;">
+                <div class="flex justify-end gap-2">
+                  <button class="btn btn-secondary btn-sm" (click)="openModal(process)">
+                    <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </button>
+                  <button class="btn btn-danger btn-sm" (click)="deleteProcess(process.id)">
+                    <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div *ngIf="showModal" class="modal-overlay" (click)="closeModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">{{ editingProcess ? 'Edit Process' : 'Add New Process' }}</h3>
+    </div>
+    <div class="modal-body">
+      <form (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label class="form-label">Farm</label>
+          <select class="form-select" [(ngModel)]="formData.farmId" name="farmId" required>
+            <option value="">Select farm</option>
+            <option *ngFor="let farm of farms" [value]="farm.id">{{ farm.name }}</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Process Type</label>
+            <select class="form-select" [(ngModel)]="formData.type" name="type" required>
+              <option value="planting">Planting</option>
+              <option value="watering">Watering</option>
+              <option value="fertilizing">Fertilizing</option>
+              <option value="weeding">Weeding</option>
+              <option value="harvesting">Harvesting</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Date</label>
+            <input type="date" class="form-input" [(ngModel)]="formData.date" name="date" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" [(ngModel)]="formData.status" name="status" required>
+            <option value="planned">Planned</option>
+            <option value="in-progress">In Progress</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <input type="text" class="form-input" [(ngModel)]="formData.description" name="description" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Notes (Optional)</label>
+          <textarea class="form-textarea" [(ngModel)]="formData.notes" name="notes" placeholder="Additional notes"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">{{ editingProcess ? 'Update' : 'Add' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

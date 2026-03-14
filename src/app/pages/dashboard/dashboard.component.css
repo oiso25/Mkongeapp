@@ -1,0 +1,29 @@
+/* Dashboard specific styles */
+
+.analytics-section {
+  margin: 2rem 0;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.chart-container {
+  min-height: 300px;
+  position: relative;
+}
+
+@media (max-width: 768px) {
+  .analytics-section .grid-2 {
+    grid-template-columns: 1fr;
+  }
+  
+  .chart-container {
+    min-height: 250px;
+  }
+}

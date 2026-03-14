@@ -1,0 +1,205 @@
+<div class="admin-dashboard">
+  <!-- Header -->
+  <header class="admin-header">
+    <div class="header-content">
+      <div class="logo">🌿</div>
+      <div class="header-title">
+        <h1>Admin Dashboard</h1>
+        <p>System Management & User Administration</p>
+      </div>
+      <div class="user-info">
+        <span>Welcome, {{ currentUser?.name }}</span>
+        <button (click)="logout()" class="logout-btn">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <nav>
+        <a 
+          routerLink="/admin" 
+          routerLinkActive="active"
+          class="nav-item"
+        >
+          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span>Admin Overview</span>
+        </a>
+        <a 
+          routerLink="/admin/users" 
+          routerLinkActive="active"
+          class="nav-item"
+        >
+          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <span>User Management</span>
+        </a>
+        <a 
+          routerLink="/farmers" 
+          routerLinkActive="active"
+          class="nav-item"
+        >
+          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span>Farmers</span>
+        </a>
+        <a 
+          routerLink="/farms" 
+          routerLinkActive="active"
+          class="nav-item"
+        >
+          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Farms</span>
+        </a>
+        <a 
+          routerLink="/harvests" 
+          routerLinkActive="active"
+          class="nav-item"
+        >
+          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+          <span>Harvests</span>
+        </a>
+        <a 
+          routerLink="/reports" 
+          routerLinkActive="active"
+          class="nav-item"
+        >
+          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Reports</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+      <!-- Stats Overview -->
+      <section class="stats-section">
+        <h2>System Overview</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+              <h3>{{ stats.totalUsers }}</h3>
+              <p>Total Users</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+              <h3>{{ stats.activeUsers }}</h3>
+              <p>Active Users</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">👨‍🌾</div>
+            <div class="stat-content">
+              <h3>{{ stats.totalFarmers }}</h3>
+              <p>Total Farmers</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🌾</div>
+            <div class="stat-content">
+              <h3>{{ stats.totalFarms }}</h3>
+              <p>Total Farms</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-content">
+              <h3>{{ stats.totalHarvests }}</h3>
+              <p>Total Harvests</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⚙️</div>
+            <div class="stat-content">
+              <h3>{{ stats.totalProcesses }}</h3>
+              <p>Active Processes</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Activities -->
+      <section class="activities-section">
+        <h2>Recent Activities</h2>
+        <div class="activities-list">
+          <div *ngFor="let activity of recentActivities" class="activity-item">
+            <div class="activity-icon">{{ activity.icon }}</div>
+            <div class="activity-content">
+              <h4>{{ activity.title }}</h4>
+              <p>{{ activity.description }}</p>
+              <small>{{ getTimeAgo(activity.date) }}</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- User Management Preview -->
+      <section class="users-section">
+        <div class="section-header">
+          <h2>User Management</h2>
+          <button routerLink="/admin/users" class="btn-primary">Manage Users</button>
+        </div>
+        <div class="users-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let user of users.slice(0, 5)">
+                <td>{{ user.name }}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                  <span class="role-badge" [class.admin]="user.role === 'admin'">
+                    {{ user.role === 'admin' ? 'Admin' : 'Agriculture Officer' }}
+                  </span>
+                </td>
+                <td>
+                  <span class="status-badge" [class.active]="user.isActive">
+                    {{ user.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td>
+                  <button 
+                    (click)="toggleUserStatus(user.id)" 
+                    class="btn-toggle"
+                    [title]="user.isActive ? 'Deactivate' : 'Activate'"
+                  >
+                    {{ user.isActive ? '🔒' : '🔓' }}
+                  </button>
+                  <button 
+                    (click)="deleteUser(user.id)" 
+                    class="btn-delete"
+                    title="Delete user"
+                  >
+                    🗑️
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>

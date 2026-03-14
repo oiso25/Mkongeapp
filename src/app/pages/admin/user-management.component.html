@@ -1,0 +1,148 @@
+<div class="user-management">
+  <div class="page-header">
+    <div class="page-title">
+      <h2>User Management</h2>
+      <p>Manage system users and their roles</p>
+    </div>
+    <button (click)="showAddUserForm()" class="btn-primary">
+      + Add New User
+    </button>
+  </div>
+
+  <!-- Add/Edit User Form -->
+  <div class="user-form" *ngIf="isAddingUser || isEditingUser">
+    <div class="form-card">
+      <h3>{{ isAddingUser ? 'Add New User' : 'Edit User' }}</h3>
+      <form (ngSubmit)="isAddingUser ? addUser() : updateUser()">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="name">Name *</label>
+            <input
+              type="text"
+              id="name"
+              [(ngModel)]="newUser.name"
+              name="name"
+              required
+              placeholder="Enter full name"
+            />
+          </div>
+          <div class="form-group">
+            <label for="email">Email *</label>
+            <input
+              type="email"
+              id="email"
+              [(ngModel)]="newUser.email"
+              name="email"
+              required
+              placeholder="Enter email address"
+            />
+          </div>
+          <div class="form-group">
+            <label for="role">Role *</label>
+            <select
+              id="role"
+              [(ngModel)]="newUser.role"
+              name="role"
+              required
+            >
+              <option value="agriculture_officer">Agriculture Officer</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="password">
+              {{ isAddingUser ? 'Password *' : 'Password (leave blank to keep current)' }}
+            </label>
+            <input
+              type="password"
+              id="password"
+              [(ngModel)]="newUser.password"
+              name="password"
+              [required]="isAddingUser"
+              placeholder="Enter password"
+            />
+          </div>
+          <div class="form-group">
+            <label for="status">Status</label>
+            <div class="checkbox-group">
+              <input
+                type="checkbox"
+                id="status"
+                [(ngModel)]="newUser.isActive"
+                name="status"
+              />
+              <label for="status" class="checkbox-label">Active</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-submit">
+            {{ isAddingUser ? 'Add User' : 'Update User' }}
+          </button>
+          <button type="button" (click)="cancelForm()" class="btn-cancel">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="users-table-container">
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Registration Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users">
+          <td>{{ user.name }}</td>
+          <td>{{ user.email }}</td>
+          <td>
+            <span class="role-badge" [class.admin]="user.role === 'admin'">
+              {{ getRoleDisplay(user.role) }}
+            </span>
+          </td>
+          <td>
+            <span class="status-badge" [class.active]="user.isActive">
+              {{ getStatusDisplay(user.isActive) }}
+            </span>
+          </td>
+          <td>{{ formatDate(user.registrationDate) }}</td>
+          <td>
+            <div class="action-buttons">
+              <button 
+                (click)="showEditUserForm(user)" 
+                class="btn-edit"
+                title="Edit user"
+              >
+                ✏️
+              </button>
+              <button 
+                (click)="toggleUserStatus(user.id)" 
+                class="btn-toggle"
+                [title]="user.isActive ? 'Deactivate' : 'Activate'"
+              >
+                {{ user.isActive ? '🔒' : '🔓' }}
+              </button>
+              <button 
+                (click)="deleteUser(user.id)" 
+                class="btn-delete"
+                title="Delete user"
+                [disabled]="user.id === currentUser?.id"
+              >
+                🗑️
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
